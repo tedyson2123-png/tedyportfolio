@@ -66,4 +66,4 @@ Then open `http://localhost:3000`.
 
 ## License
 
-MIT © 2026 Tewodros Ayalew
+MIT © 2024Tewodros Ayalew
