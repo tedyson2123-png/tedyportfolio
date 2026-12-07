@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <title>Admin Dashboard — Tewodros Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0a0f1e;
+      --bg2:       #111827;
+      --bg3:       #1a2235;
+      --border:    #1e2d45;
+      --accent:    #3b82f6;
+      --accent2:   #6366f1;
+      --success:   #10b981;
+      --warn:      #f59e0b;
+      --danger:    #ef4444;
+      --text:      #e2e8f0;
+      --text2:     #94a3b8;
+      --text3:     #64748b;
+      --radius:    10px;
+      --sidebar-w: 240px;
+      --header-h:  60px;
+    }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.85rem;
+      width: 100%;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 90px; }
+    label { display: block; font-size: 0.82rem; color: var(--text2); margin-bottom: 4px; }
+
+    /* ── Scrollbar ────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       LOGIN SCREEN
+    ══════════════════════════════════════════════════════════════ */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 30% 20%, #1a2a4a 0%, var(--bg) 65%);
+    }
+    #login-screen.hidden { display: none; }
+
+    .login-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: 1.8rem;
+    }
+    .login-logo-dot {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .login-logo-text { font-size: 1.1rem; font-weight: 600; }
+    .login-logo-sub  { font-size: .78rem; color: var(--text2); }
+
+    .login-title { font-size: 1.35rem; font-weight: 700; margin-bottom: .3rem; }
+    .login-desc  { font-size: .85rem; color: var(--text2); margin-bottom: 1.8rem; }
+
+    .form-group { margin-bottom: 1rem; }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: .7rem 1.2rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: .95rem;
+      border: none;
+      border-radius: var(--radius);
+      transition: background .2s, transform .1s;
+      margin-top: 1.4rem;
+    }
+    .btn-primary:hover  { background: #2563eb; }
+    .btn-primary:active { transform: scale(.98); }
+    .btn-primary:disabled { opacity: .6; cursor: default; }
+
+    .login-error {
+      margin-top: .9rem;
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.3);
+      color: #fca5a5;
+      padding: .55rem .85rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      display: none;
+    }
+    .login-error.visible { display: block; }
+
+    /* ══════════════════════════════════════════════════════════════
+       APP SHELL
+    ══════════════════════════════════════════════════════════════ */
+    #app {
+      display: flex;
+      min-height: 100vh;
+    }
+    #app.hidden { display: none; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      z-index: 100;
+      transition: transform .25s;
+    }
+    .sidebar-brand {
+      padding: 1.1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .sidebar-brand-dot {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .sidebar-brand-name { font-weight: 700; font-size: .95rem; }
+    .sidebar-brand-role { font-size: .72rem; color: var(--text3); }
+
+    .sidebar-nav { flex: 1; padding: .8rem 0; overflow-y: auto; }
+    .sidebar-section-title {
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text3);
+      padding: .6rem 1.2rem .3rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .6rem 1.2rem;
+      border-radius: 8px;
+      margin: 2px .6rem;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      font-size: .88rem;
+      color: var(--text2);
+      border: none;
+      background: none;
+      width: calc(100% - 1.2rem);
+      text-align: left;
+    }
+    .nav-item:hover      { background: var(--bg3); color: var(--text); }
+    .nav-item.active     { background: rgba(59,130,246,.15); color: var(--accent); }
+    .nav-item-icon       { font-size: 1.1rem; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--danger);
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 20px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: .8rem 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: .6rem;
+    }
+    .sidebar-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; font-weight: 700; flex-shrink: 0;
+    }
+    .sidebar-username { font-size: .85rem; font-weight: 500; }
+    .sidebar-role     { font-size: .72rem; color: var(--text3); }
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      width: 100%;
+      padding: .5rem .7rem;
+      background: rgba(239,68,68,.1);
+      border: 1px solid rgba(239,68,68,.2);
+      color: #fca5a5;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 500;
+      transition: background .2s;
+    }
+    .btn-logout:hover { background: rgba(239,68,68,.2); }
+
+    /* Mobile overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 90;
+    }
+
+    /* Main area */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top header */
+    .topbar {
+      height: var(--header-h);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      background: var(--bg2);
+      z-index: 50;
+    }
+    .topbar-hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.3rem;
+      padding: .2rem;
+    }
+    .topbar-title { font-size: 1rem; font-weight: 600; flex: 1; }
+    .topbar-view-site {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .82rem;
+      color: var(--text2);
+      border: 1px solid var(--border);
+      padding: .35rem .75rem;
+      border-radius: 8px;
+      transition: color .2s, border-color .2s;
+    }
+    .topbar-view-site:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Page content */
+    .page-content {
+      padding: 1.6rem;
+      flex: 1;
+    }
+
+    /* ── Tabs ─────────────────────────────────────────────────────── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Stats cards ──────────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+    }
+    .stat-label { font-size: .78rem; color: var(--text2); margin-bottom: .4rem; }
+    .stat-value { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .stat-value.blue   { color: var(--accent); }
+    .stat-value.green  { color: var(--success); }
+    .stat-value.orange { color: var(--warn); }
+
+    /* ── Section header ───────────────────────────────────────────── */
+    .section-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-bottom: 1rem;
+    }
+    .section-hd h2 { font-size: 1.05rem; font-weight: 600; }
+
+    /* ── Buttons ──────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .5rem 1rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-blue   { background: var(--accent); color: #fff; }
+    .btn-blue:hover  { background: #2563eb; }
+    .btn-green  { background: var(--success); color: #fff; }
+    .btn-green:hover { background: #059669; }
+    .btn-ghost  { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #1e2d45; }
+    .btn-danger { background: rgba(239,68,68,.12); color: #fca5a5; border: 1px solid rgba(239,68,68,.25); }
+    .btn-danger:hover { background: rgba(239,68,68,.22); }
+    .btn-sm { padding: .3rem .7rem; font-size: .78rem; }
+
+    /* ── Card & table ─────────────────────────────────────────────── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-body { padding: 1.2rem; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .data-table th {
+      text-align: left;
+      padding: .7rem 1rem;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text3);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: .75rem 1rem;
+      border-bottom: 1px solid rgba(30,45,69,.7);
+      vertical-align: top;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,.025); }
+
+    /* ── Badges ───────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 600;
+    }
+    .badge-green  { background: rgba(16,185,129,.15); color: #34d399; }
+    .badge-blue   { background: rgba(59,130,246,.15); color: #93c5fd; }
+    .badge-orange { background: rgba(245,158,11,.15); color: #fbbf24; }
+    .badge-gray   { background: rgba(100,116,139,.15); color: #94a3b8; }
+    .badge-red    { background: rgba(239,68,68,.15);  color: #fca5a5; }
+
+    /* ── Modal ────────────────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(16px);
+      transition: transform .2s;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 1rem; font-weight: 600; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 1.3rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: .1rem .3rem;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 1.3rem; }
+    .modal-footer {
+      display: flex;
+      gap: .6rem;
+      justify-content: flex-end;
+      padding: 1rem 1.3rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Form grid ────────────────────────────────────────────────── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-row { margin-bottom: .9rem; }
+
+    /* ── Toast ────────────────────────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      z-index: 999;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .7rem 1rem;
+      border-radius: 10px;
+      font-size: .85rem;
+      font-weight: 500;
+      max-width: 320px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.4);
+      animation: slideIn .25s ease;
+    }
+    .toast.success { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.35); color: #34d399; }
+    .toast.error   { background: rgba(239,68,68,.15);  border: 1px solid rgba(239,68,68,.35);  color: #fca5a5; }
+    .toast.info    { background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.35); color: #93c5fd; }
+    @keyframes slideIn { from { transform: translateX(60px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ── Empty state ──────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text3);
+    }
+    .empty-state-icon { font-size: 2.5rem; margin-bottom: .6rem; }
+    .empty-state-text { font-size: .9rem; }
+
+    /* ── Message card (messages tab) ──────────────────────────────── */
+    .msg-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: .75rem;
+      transition: border-color .15s;
+    }
+    .msg-card.unread { border-left: 3px solid var(--accent); }
+    .msg-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: .4rem;
+    }
+    .msg-sender { font-weight: 600; font-size: .9rem; }
+    .msg-email  { font-size: .78rem; color: var(--text2); }
+    .msg-subject { font-size: .82rem; color: var(--accent); margin-bottom: .3rem; }
+    .msg-body   { font-size: .85rem; color: var(--text2); line-height: 1.5; }
+    .msg-meta   { font-size: .75rem; color: var(--text3); margin-top: .5rem; }
+    .msg-actions { display: flex; gap: .4rem; flex-shrink: 0; }
+
+    /* ── Settings form ────────────────────────────────────────────── */
+    .settings-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+    }
+    .settings-card-header {
+      padding: .9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: .9rem;
+    }
+    .settings-card-body { padding: 1.2rem; }
+
+    /* ── Password change ──────────────────────────────────────────── */
+    .pw-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+
+    /* ── Responsive ───────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .topbar-hamburger { display: block; }
+      .form-grid { grid-template-columns: 1fr; }
+      .pw-row { grid-template-columns: 1fr; }
+      .data-table th:nth-child(n+4),
+      .data-table td:nth-child(n+4) { display: none; }
+      .page-content { padding: 1rem; }
+    }
+
+    /* ── Loading spinner ──────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Confirm dialog ───────────────────────────────────────────── */
+    #confirm-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      z-index: 300;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    #confirm-backdrop.hidden { display: none; }
+    .confirm-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .confirm-title { font-weight: 600; margin-bottom: .4rem; }
+    .confirm-msg   { color: var(--text2); font-size: .88rem; margin-bottom: 1.2rem; }
+    .confirm-actions { display: flex; gap: .6rem; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-dot">🛡️</div>
+      <div>
+        <div class="login-logo-text">Portfolio Admin</div>
+        <div class="login-logo-sub">Tewodros Ayalew</div>
+      </div>
+    </div>
+    <h1 class="login-title">Sign in</h1>
+    <p class="login-desc">Enter your credentials to access the dashboard.</p>
+    <form id="login-form" autocomplete="on">
+      <div class="form-group">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" placeholder="admin" required/>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required/>
+      </div>
+      <button class="btn-primary" id="login-btn" type="submit">Sign in</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-dot">⚡</div>
+      <div>
+        <div class="sidebar-brand-name">Admin Panel</div>
+        <div class="sidebar-brand-role">Portfolio Manager</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Main</div>
+      <button class="nav-item active" data-tab="dashboard">
+        <span class="nav-item-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-tab="projects">
+        <span class="nav-item-icon">🗂️</span> Projects
+      </button>
+      <button class="nav-item" data-tab="messages">
+        <span class="nav-item-icon">💬</span> Messages
+        <span class="nav-badge" id="unread-badge" style="display:none">0</span>
+      </button>
+      <div class="sidebar-section-title">Configuration</div>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-item-icon">⚙️</span> Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebar-avatar">A</div>
+        <div>
+          <div class="sidebar-username" id="sidebar-username">Admin</div>
+          <div class="sidebar-role">Administrator</div>
+        </div>
+      </div>
+      <button class="btn-logout" id="logout-btn">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <button class="topbar-hamburger" id="hamburger" aria-label="Toggle sidebar">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <a href="/" class="topbar-view-site" target="_blank" rel="noopener">
+        <span>🌐</span> View Site
+      </a>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ── DASHBOARD TAB ───────────────────────────────────────── -->
+      <div class="tab-panel active" id="tab-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Projects</div>
+            <div class="stat-value blue" id="stat-projects">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unread Messages</div>
+            <div class="stat-value orange" id="stat-messages">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Profile Updated</div>
+            <div class="stat-value green" style="font-size:1rem;padding-top:.4rem" id="stat-updated">—</div>
+          </div>
+        </div>
+
+        <div class="section-hd">
+          <h2>Recent Projects</h2>
+          <button class="btn btn-blue btn-sm" id="dash-add-project-btn">＋ Add Project</button>
+        </div>
+        <div class="card">
+          <div id="dash-projects-list"><div class="empty-state"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-hd" style="margin-top:1.5rem">
+          <h2>Recent Messages</h2>
+        </div>
+        <div id="dash-messages-list"><div class="empty-state"><div class="spinner"></div></div></div>
+      </div>
+
+      <!-- ── PROJECTS TAB ────────────────────────────────────────── -->
+      <div class="tab-panel" id="tab-projects">
+        <div class="section-hd">
+          <h2>All Projects</h2>
+          <button class="btn btn-blue" id="add-project-btn">＋ Add Project</button>
+        </div>
+        <div class="card">
+          <div id="projects-table-wrap">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MESSAGES TAB ────────────────────────────────────────── -->
+      <div class="tab-panel" id="tab-messages">
+        <div class="section-hd">
+          <h2>Contact Messages</h2>
+          <button class="btn btn-ghost btn-sm" id="mark-all-read-btn">✓ Mark all read</button>
+        </div>
+        <div id="messages-list">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS TAB ────────────────────────────────────────── -->
+      <div class="tab-panel" id="tab-settings">
+
+        <div class="settings-card">
+          <div class="settings-card-header">👤 Profile Information</div>
+          <div class="settings-card-body">
+            <form id="profile-form">
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="s-name">Full Name</label>
+                  <input id="s-name" name="name" type="text" placeholder="Tewodros Ayalew"/>
+                </div>
+                <div class="form-row">
+                  <label for="s-title">Professional Title</label>
+                  <input id="s-title" name="title" type="text" placeholder="Full-Stack Developer"/>
+                </div>
+                <div class="form-row full">
+                  <label for="s-bio">Bio</label>
+                  <textarea id="s-bio" name="bio" rows="4" placeholder="Short bio about yourself…"></textarea>
+                </div>
+                <div class="form-row">
+                  <label for="s-location">Location</label>
+                  <input id="s-location" name="location" type="text" placeholder="Bahir Dar, Ethiopia"/>
+                </div>
+                <div class="form-row">
+                  <label for="s-email">Contact Email</label>
+                  <input id="s-email" name="email" type="email" placeholder="you@example.com"/>
+                </div>
+                <div class="form-row">
+                  <label for="s-github">GitHub URL</label>
+                  <input id="s-github" name="github" type="url" placeholder="https://github.com/…"/>
+                </div>
+                <div class="form-row">
+                  <label for="s-telegram">Telegram URL</label>
+                  <input id="s-telegram" name="telegram" type="url" placeholder="https://t.me/…"/>
+                </div>
+                <div class="form-row">
+                  <label for="s-instagram">Instagram URL</label>
+                  <input id="s-instagram" name="instagram" type="url" placeholder="https://instagram.com/…"/>
+                </div>
+                <div class="form-row full">
+                  <label for="s-portfolio">Portfolio URL</label>
+                  <input id="s-portfolio" name="portfolio_url" type="url" placeholder="https://…"/>
+                </div>
+              </div>
+              <div style="margin-top:.5rem">
+                <button type="submit" class="btn btn-green" id="save-profile-btn">💾 Save Profile</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-header">🔑 Change Password</div>
+          <div class="settings-card-body">
+            <form id="password-form">
+              <div class="pw-row">
+                <div class="form-row">
+                  <label for="pw-current">Current Password</label>
+                  <input id="pw-current" name="current_password" type="password" placeholder="••••••••" required/>
+                </div>
+                <div class="form-row">
+                  <label for="pw-new">New Password</label>
+                  <input id="pw-new" name="new_password" type="password" placeholder="••••••••" required/>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-blue">🔑 Update Password</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-header">ℹ️ System Info</div>
+          <div class="settings-card-body" style="font-size:.85rem;color:var(--text2);line-height:1.8">
+            <div>Backend: <strong style="color:var(--text)">Flask (Python)</strong></div>
+            <div>Database: <strong style="color:var(--text)">SQLite</strong></div>
+            <div>Admin path: <code style="font-family:'Fira Code',monospace;color:var(--accent)">/admin</code></div>
+            <div>API base: <code style="font-family:'Fira Code',monospace;color:var(--accent)">/api/</code></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PROJECT MODAL (Add / Edit)
+═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="project-modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal-header">
+      <span class="modal-title" id="project-modal-title">Add Project</span>
+      <button class="modal-close" id="project-modal-close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="project-form">
+        <input type="hidden" id="project-id"/>
+        <div class="form-grid">
+          <div class="form-row full">
+            <label for="p-title">Title <span style="color:var(--danger)">*</span></label>
+            <input id="p-title" name="title" type="text" placeholder="My Awesome Project" required/>
+          </div>
+          <div class="form-row full">
+            <label for="p-desc">Description</label>
+            <textarea id="p-desc" name="description" placeholder="Brief project description…"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="p-stack">Stack (comma-separated)</label>
+            <input id="p-stack" name="stack" type="text" placeholder="Python, Flask, React"/>
+          </div>
+          <div class="form-row">
+            <label for="p-category">Category</label>
+            <select id="p-category" name="category">
+              <option value="">— Select —</option>
+              <option value="fullstack">Full-Stack</option>
+              <option value="backend">Backend / API</option>
+              <option value="frontend">Frontend</option>
+              <option value="systems">Management Systems</option>
+              <option value="mobile">Mobile</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="p-live">Live URL</label>
+            <input id="p-live" name="live_url" type="url" placeholder="https://…"/>
+          </div>
+          <div class="form-row">
+            <label for="p-github">GitHub URL</label>
+            <input id="p-github" name="github_url" type="url" placeholder="https://github.com/…"/>
+          </div>
+          <div class="form-row">
+            <label for="p-status">Status</label>
+            <select id="p-status" name="status">
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="archived">Archived</option>
+              <option value="wip">Work in Progress</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="project-cancel-btn">Cancel</button>
+      <button class="btn btn-blue" id="project-save-btn">💾 Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONFIRM DIALOG
+═══════════════════════════════════════════════════════════ -->
+<div id="confirm-backdrop" class="hidden">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="confirm-msg" id="confirm-msg">This action cannot be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost btn-sm" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="confirm-ok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════════════════ */
+const API = {
+  async req(method, path, body) {
+    const opts = {
+      method,
+      credentials: 'include',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    };
+    const res = await fetch(path, opts);
+    const ct = res.headers.get('content-type') || '';
+    const data = ct.includes('application/json') ? await res.json() : {};
+    return { ok: res.ok, status: res.status, data };
+  },
+  get: (p) => API.req('GET', p),
+  post: (p, b) => API.req('POST', p, b),
+  put: (p, b) => API.req('PUT', p, b),
+  del: (p) => API.req('DELETE', p),
+};
+
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  t.className = `toast ${type}`;
+  t.textContent = (icons[type] || '') + ' ' + msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str ?? '';
+  return d.innerHTML;
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+// Confirm dialog
+let _confirmResolve = null;
+function confirm(title, msg) {
+  return new Promise(resolve => {
+    _confirmResolve = resolve;
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-msg').textContent = msg;
+    document.getElementById('confirm-backdrop').classList.remove('hidden');
+  });
+}
+document.getElementById('confirm-ok').addEventListener('click', () => {
+  document.getElementById('confirm-backdrop').classList.add('hidden');
+  _confirmResolve && _confirmResolve(true);
+});
+document.getElementById('confirm-cancel').addEventListener('click', () => {
+  document.getElementById('confirm-backdrop').classList.add('hidden');
+  _confirmResolve && _confirmResolve(false);
+});
+
+/* ═══════════════════════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════════════════════ */
+async function checkAuth() {
+  const { data } = await API.get('/api/auth/me');
+  return data.authenticated ? data.username : null;
+}
+
+async function login(username, password) {
+  const { ok, data } = await API.post('/api/auth/login', { username, password });
+  return ok ? data.username : null;
+}
+
+async function logout() {
+  await API.post('/api/auth/logout');
+  showLogin();
+}
+
+function showLogin() {
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app').classList.add('hidden');
+}
+
+function showApp(username) {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  const initials = username ? username[0].toUpperCase() : 'A';
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-username').textContent = username || 'Admin';
+  loadDashboard();
+}
+
+/* Login form */
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-error');
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Signing in…';
+  err.classList.remove('visible');
+  const user = await login(username, password);
+  if (user) {
+    showApp(user);
+  } else {
+    err.textContent = 'Invalid username or password.';
+    err.classList.add('visible');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Sign in';
+});
+
+document.getElementById('logout-btn').addEventListener('click', logout);
+
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION / TABS
+═══════════════════════════════════════════════════════════ */
+const TAB_LABELS = {
+  dashboard: 'Dashboard',
+  projects: 'Projects',
+  messages: 'Messages',
+  settings: 'Settings',
+};
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+  document.getElementById('topbar-title').textContent = TAB_LABELS[tabId] || tabId;
+  closeSidebar();
+  if (tabId === 'projects') loadProjects();
+  if (tabId === 'messages') loadMessages();
+  if (tabId === 'settings') loadProfile();
+}
+
+document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+/* Mobile sidebar */
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+document.getElementById('hamburger').addEventListener('click', openSidebar);
+document.getElementById('sidebar-overlay').addEventListener('click', closeSidebar);
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════════ */
+async function loadDashboard() {
+  /* Stats */
+  const { data } = await API.get('/api/stats');
+  document.getElementById('stat-projects').textContent = data.total_projects ?? '—';
+  document.getElementById('stat-messages').textContent = data.unread_messages ?? '—';
+  document.getElementById('stat-updated').textContent = fmtDate(data.last_updated);
+  const unread = data.unread_messages || 0;
+  const badge = document.getElementById('unread-badge');
+  badge.textContent = unread;
+  badge.style.display = unread > 0 ? 'inline-block' : 'none';
+
+  /* Recent projects (last 4) */
+  const { data: pData } = await API.get('/api/projects');
+  const projects = Array.isArray(pData) ? pData.slice(0, 4) : [];
+  const pWrap = document.getElementById('dash-projects-list');
+  if (!projects.length) {
+    pWrap.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🗂️</div><div class="empty-state-text">No projects yet. Add your first one!</div></div>';
+  } else {
+    pWrap.innerHTML = `<table class="data-table">
+      <thead><tr><th>Title</th><th>Stack</th><th>Category</th><th>Status</th></tr></thead>
+      <tbody>${projects.map(p => `
+        <tr>
+          <td>${esc(p.title)}</td>
+          <td style="color:var(--text2)">${esc(p.stack || '—')}</td>
+          <td>${esc(p.category || '—')}</td>
+          <td>${statusBadge(p.status)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  /* Recent messages (last 3) */
+  const { data: mData } = await API.get('/api/messages');
+  const msgs = Array.isArray(mData) ? mData.slice(0, 3) : [];
+  const mWrap = document.getElementById('dash-messages-list');
+  if (!msgs.length) {
+    mWrap.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💬</div><div class="empty-state-text">No messages yet.</div></div>';
+  } else {
+    mWrap.innerHTML = msgs.map(m => renderMsgCard(m, true)).join('');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PROJECTS
+═══════════════════════════════════════════════════════════ */
+let _projects = [];
+
+function statusBadge(s) {
+  const map = {
+    active: 'badge-green',
+    completed: 'badge-blue',
+    archived: 'badge-gray',
+    wip: 'badge-orange',
+  };
+  return `<span class="badge ${map[s] || 'badge-gray'}">${esc(s || '—')}</span>`;
+}
+
+async function loadProjects() {
+  const wrap = document.getElementById('projects-table-wrap');
+  wrap.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+  const { ok, data } = await API.get('/api/projects');
+  _projects = ok && Array.isArray(data) ? data : [];
+  renderProjectsTable(wrap);
+}
+
+function renderProjectsTable(wrap) {
+  if (!_projects.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🗂️</div><div class="empty-state-text">No projects yet.</div></div>';
+    return;
+  }
+  wrap.innerHTML = `<table class="data-table">
+    <thead><tr><th>Title</th><th>Stack</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody id="projects-tbody">
+    ${_projects.map(p => `
+      <tr data-id="${p.id}">
+        <td>
+          <div style="font-weight:500">${esc(p.title)}</div>
+          ${p.live_url ? `<a href="${esc(p.live_url)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--text3)">🔗 Live</a>` : ''}
+          ${p.github_url ? `<a href="${esc(p.github_url)}" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--text3);margin-left:.4rem">⬡ GitHub</a>` : ''}
+        </td>
+        <td style="color:var(--text2);font-size:.82rem">${esc(p.stack || '—')}</td>
+        <td style="color:var(--text2)">${esc(p.category || '—')}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td style="color:var(--text3);font-size:.8rem">${fmtDate(p.created_at)}</td>
+        <td>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn btn-ghost btn-sm" onclick="openProjectModal(${p.id})">✏️ Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+/* Add / Edit project modal */
+const projectModalBackdrop = document.getElementById('project-modal-backdrop');
+
+function openProjectModal(id) {
+  const form = document.getElementById('project-form');
+  form.reset();
+  if (id) {
+    const p = _projects.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('project-modal-title').textContent = 'Edit Project';
+    document.getElementById('project-id').value = p.id;
+    document.getElementById('p-title').value    = p.title || '';
+    document.getElementById('p-desc').value     = p.description || '';
+    document.getElementById('p-stack').value    = p.stack || '';
+    document.getElementById('p-category').value = p.category || '';
+    document.getElementById('p-live').value     = p.live_url || '';
+    document.getElementById('p-github').value   = p.github_url || '';
+    document.getElementById('p-status').value   = p.status || 'active';
+  } else {
+    document.getElementById('project-modal-title').textContent = 'Add Project';
+    document.getElementById('project-id').value = '';
+  }
+  projectModalBackdrop.classList.add('open');
+}
+
+function closeProjectModal() {
+  projectModalBackdrop.classList.remove('open');
+}
+
+document.getElementById('project-modal-close').addEventListener('click', closeProjectModal);
+document.getElementById('project-cancel-btn').addEventListener('click', closeProjectModal);
+projectModalBackdrop.addEventListener('click', e => { if (e.target === projectModalBackdrop) closeProjectModal(); });
+
+document.getElementById('add-project-btn').addEventListener('click', () => openProjectModal(null));
+document.getElementById('dash-add-project-btn').addEventListener('click', () => {
+  switchTab('projects');
+  setTimeout(() => openProjectModal(null), 100);
+});
+
+document.getElementById('project-save-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('project-save-btn');
+  const id = document.getElementById('project-id').value;
+  const body = {
+    title:       document.getElementById('p-title').value.trim(),
+    description: document.getElementById('p-desc').value.trim(),
+    stack:       document.getElementById('p-stack').value.trim(),
+    category:    document.getElementById('p-category').value,
+    live_url:    document.getElementById('p-live').value.trim(),
+    github_url:  document.getElementById('p-github').value.trim(),
+    status:      document.getElementById('p-status').value,
+  };
+  if (!body.title) { toast('Title is required.', 'error'); return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  const { ok, data } = id
+    ? await API.put(`/api/projects/${id}`, body)
+    : await API.post('/api/projects', body);
+  btn.disabled = false;
+  btn.textContent = '💾 Save Project';
+  if (ok) {
+    toast(id ? 'Project updated!' : 'Project added!', 'success');
+    closeProjectModal();
+    await loadProjects();
+    // Refresh dashboard stats if visible
+    const { data: stats } = await API.get('/api/stats');
+    document.getElementById('stat-projects').textContent = stats.total_projects ?? '—';
+  } else {
+    toast(data.error || 'Save failed.', 'error');
+  }
+});
+
+async function deleteProject(id) {
+  const p = _projects.find(x => x.id === id);
+  const yes = await confirm('Delete project?', `"${p?.title || 'this project'}" will be permanently deleted.`);
+  if (!yes) return;
+  const { ok } = await API.del(`/api/projects/${id}`);
+  if (ok) {
+    toast('Project deleted.', 'info');
+    await loadProjects();
+    const { data: stats } = await API.get('/api/stats');
+    document.getElementById('stat-projects').textContent = stats.total_projects ?? '—';
+  } else {
+    toast('Delete failed.', 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MESSAGES
+═══════════════════════════════════════════════════════════ */
+let _messages = [];
+
+function renderMsgCard(m, compact = false) {
+  const unreadClass = !m.read ? 'unread' : '';
+  const actions = compact ? '' : `
+    <div class="msg-actions">
+      ${!m.read ? `<button class="btn btn-ghost btn-sm" onclick="markRead(${m.id})">✓ Read</button>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="deleteMessage(${m.id})">🗑️</button>
+    </div>`;
+  return `<div class="msg-card ${unreadClass}" id="msg-${m.id}">
+    <div class="msg-card-top">
+      <div>
+        <div class="msg-sender">${esc(m.name || 'Unknown')} ${!m.read ? '<span class="badge badge-blue" style="font-size:.65rem">New</span>' : ''}</div>
+        <div class="msg-email">${esc(m.email || '')}</div>
+      </div>
+      ${actions}
+    </div>
+    ${m.subject ? `<div class="msg-subject">${esc(m.subject)}</div>` : ''}
+    <div class="msg-body">${esc(m.message || '')}</div>
+    <div class="msg-meta">${fmtDate(m.created_at)}</div>
+  </div>`;
+}
+
+async function loadMessages() {
+  const wrap = document.getElementById('messages-list');
+  wrap.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+  const { ok, data } = await API.get('/api/messages');
+  _messages = ok && Array.isArray(data) ? data : [];
+  if (!_messages.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">No messages yet.</div></div>';
+    return;
+  }
+  wrap.innerHTML = _messages.map(m => renderMsgCard(m)).join('');
+  const unread = _messages.filter(m => !m.read).length;
+  const badge = document.getElementById('unread-badge');
+  badge.textContent = unread;
+  badge.style.display = unread > 0 ? 'inline-block' : 'none';
+  document.getElementById('stat-messages').textContent = unread;
+}
+
+async function markRead(id) {
+  const { ok } = await API.put(`/api/messages/${id}/read`);
+  if (ok) {
+    await loadMessages();
+    toast('Marked as read.', 'info');
+  }
+}
+
+async function deleteMessage(id) {
+  const yes = await confirm('Delete message?', 'This message will be permanently deleted.');
+  if (!yes) return;
+  const { ok } = await API.del(`/api/messages/${id}`);
+  if (ok) {
+    toast('Message deleted.', 'info');
+    await loadMessages();
+  }
+}
+
+document.getElementById('mark-all-read-btn').addEventListener('click', async () => {
+  const unread = _messages.filter(m => !m.read);
+  if (!unread.length) { toast('All messages already read.', 'info'); return; }
+  await Promise.all(unread.map(m => API.put(`/api/messages/${m.id}/read`)));
+  toast(`${unread.length} message(s) marked read.`, 'success');
+  await loadMessages();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS — PROFILE
+═══════════════════════════════════════════════════════════ */
+async function loadProfile() {
+  const { data } = await API.get('/api/profile');
+  if (!data) return;
+  document.getElementById('s-name').value      = data.name || '';
+  document.getElementById('s-title').value     = data.title || '';
+  document.getElementById('s-bio').value       = data.bio || '';
+  document.getElementById('s-location').value  = data.location || '';
+  document.getElementById('s-email').value     = data.email || '';
+  document.getElementById('s-github').value    = data.github || '';
+  document.getElementById('s-telegram').value  = data.telegram || '';
+  document.getElementById('s-instagram').value = data.instagram || '';
+  document.getElementById('s-portfolio').value = data.portfolio_url || '';
+}
+
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('save-profile-btn');
+  const body = {
+    name:          document.getElementById('s-name').value.trim(),
+    title:         document.getElementById('s-title').value.trim(),
+    bio:           document.getElementById('s-bio').value.trim(),
+    location:      document.getElementById('s-location').value.trim(),
+    email:         document.getElementById('s-email').value.trim(),
+    github:        document.getElementById('s-github').value.trim(),
+    telegram:      document.getElementById('s-telegram').value.trim(),
+    instagram:     document.getElementById('s-instagram').value.trim(),
+    portfolio_url: document.getElementById('s-portfolio').value.trim(),
+  };
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  const { ok, data } = await API.put('/api/profile', body);
+  btn.disabled = false;
+  btn.textContent = '💾 Save Profile';
+  if (ok) {
+    toast('Profile saved!', 'success');
+    document.getElementById('stat-updated').textContent = fmtDate(data.updated_at);
+  } else {
+    toast(data.error || 'Save failed.', 'error');
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS — PASSWORD
+   NOTE: The current backend doesn't expose a password-change
+   endpoint yet, so we simulate a round-trip via re-login.
+   The UI shows a clear error if the current password is wrong.
+═══════════════════════════════════════════════════════════ */
+document.getElementById('password-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const currentPw = document.getElementById('pw-current').value;
+  const newPw     = document.getElementById('pw-new').value;
+  if (newPw.length < 8) { toast('New password must be at least 8 characters.', 'error'); return; }
+
+  // Verify current password by attempting login
+  const btn = e.submitter;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Updating…';
+
+  const usernameEl = document.getElementById('sidebar-username');
+  const username   = usernameEl ? usernameEl.textContent.trim() : 'admin';
+
+  // Try current credentials first
+  const verifyRes = await API.post('/api/auth/login', { username, password: currentPw });
+  if (!verifyRes.ok) {
+    toast('Current password is incorrect.', 'error');
+    btn.disabled = false;
+    btn.textContent = '🔑 Update Password';
+    return;
+  }
+
+  // POST to the change-password endpoint (add it to server.py below)
+  const changeRes = await API.post('/api/auth/change-password', { current_password: currentPw, new_password: newPw });
+  btn.disabled = false;
+  btn.textContent = '🔑 Update Password';
+  if (changeRes.ok) {
+    toast('Password updated!', 'success');
+    e.target.reset();
+  } else {
+    toast(changeRes.data.error || 'Could not update password.', 'error');
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════════════ */
+(async () => {
+  const username = await checkAuth();
+  if (username) {
+    showApp(username);
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
